@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WITH-ERP</title>
+<meta name="theme-color" content="#0a2540">
+<meta name="description" content="주식회사 위드플러스 업무 관리 WITH-ERP를 휴대폰에 설치하는 페이지">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WITH-ERP">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+/* ===== 여기 한 줄만 바꾸세요: WITH-ERP 웹 앱 주소 (…/exec 로 끝나는 주소) ===== */
+const APP_URL = 'https://script.google.com/macros/s/AKfycbxxpLG2VjemmUNPokjKSh-SO8M5WLxOVHfg4YBssbGod9PjBKLhTDjhL8-OsdUWS-ZO/exec';
+/* ========================================================================== */
+const ready=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]{20,}\/exec$/.test(APP_URL);
+const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true||/[?&]pwa=1\b/.test(location.search);
+// 설치한 앱으로 열면 바로 업무 화면으로
+if(standalone&&ready)location.replace(APP_URL);
+</script>
+<style>
+:root{--bg:#0a2540;--panel:#10355c;--line:#22507f;--ink:#eaf2ff;--mute:#9fb6d3;--sky:#8fd3ff;--pink:#ff7aa8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+main{width:100%;max-width:460px}
+.hero{text-align:center;margin:8px 0 22px}
+.hero img{width:96px;height:96px;border-radius:22px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+h1{font-size:26px;margin:16px 0 6px;letter-spacing:-.02em}
+.hero p{margin:0;color:var(--mute);font-size:15px;line-height:1.55}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 12px}
+.card h2{font-size:16px;margin:0 0 12px;color:#fff}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--sky);color:#06213b;font:inherit;font-size:17px;font-weight:800;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:700;font-size:15px;min-height:48px}
+.btn+.btn{margin-top:8px}
+ol{margin:0;padding:0;list-style:none;counter-reset:s}
+ol li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
+ol li:first-child{border-top:0;padding-top:0}
+ol li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:rgba(143,211,255,.16);color:var(--sky);font-weight:800;font-size:13px}
+.ic{display:inline-grid;place-items:center;vertical-align:-5px;width:24px;height:24px;border-radius:6px;background:#fff;color:#0a64d8;margin:0 2px}
+.ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+b.k{color:#fff}
+.note{font-size:13px;color:var(--mute);line-height:1.55;margin:10px 0 0}
+.warn{background:rgba(255,122,168,.12);border-color:rgba(255,122,168,.5)}
+.warn h2{color:var(--pink)}
+.qr{display:flex;gap:16px;align-items:center}
+.qr div{flex:none;background:#fff;padding:10px;border-radius:12px;line-height:0}
+.qr p{margin:0;font-size:14px;color:var(--mute);line-height:1.55}
+.splash{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);text-align:center}
+.splash img{width:84px;height:84px;border-radius:20px}
+.splash p{color:var(--mute);margin-top:14px}
+[hidden]{display:none!important}
+footer{margin-top:auto;padding-top:18px;color:var(--mute);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="splash" id="splash" hidden><div><img src="icon-192.png" alt=""><p>WITH-ERP 여는 중…</p></div></div>
+<main id="main">
+  <div class="hero"><img src="icon-192.png" alt="WITH+ 아이콘"><h1>WITH-ERP 설치</h1><p>휴대폰 홈 화면에 <b class="k">WITH+</b> 아이콘을 만들어<br>앱처럼 바로 열 수 있어요.</p></div>
+
+  <section class="card warn" id="cfg" hidden><h2>관리자 설정이 필요해요</h2><p class="note" style="margin:0">이 페이지의 <b class="k">index.html</b> 위쪽 <b class="k">APP_URL</b> 줄에 WITH-ERP 웹 앱 주소(…/exec)를 넣고 다시 올려 주세요.</p></section>
+
+  <section class="card warn" id="inapp" hidden><h2>카카오톡·네이버 안에서는 설치가 안 돼요</h2><p class="note" style="margin:0 0 12px">기본 브라우저로 열어야 홈 화면에 추가할 수 있어요.</p><a class="btn" id="openExt" href="#">기본 브라우저로 열기</a><button type="button" class="btn ghost" id="copy">주소 복사</button></section>
+
+  <section class="card" id="android" hidden><h2>안드로이드 (크롬)</h2>
+    <button type="button" class="btn" id="installBtn" hidden>앱 설치</button>
+    <ol id="andSteps"><li><span>오른쪽 위 <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span> 메뉴를 누르세요.</span></li><li><span><b class="k">앱 설치</b> 또는 <b class="k">홈 화면에 추가</b>를 누르세요.</span></li><li><span><b class="k">설치</b>를 누르면 홈 화면에 WITH+ 아이콘이 생겨요.</span></li></ol>
+    <p class="note">삼성 인터넷: 아래쪽 ≡ 메뉴 → <b class="k">현재 페이지 추가 → 홈 화면</b></p></section>
+
+  <section class="card" id="ios" hidden><h2>아이폰 (Safari)</h2>
+    <ol><li><span>아래쪽 가운데 <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span> 공유 버튼을 누르세요. (아이패드는 오른쪽 위)</span></li><li><span>목록을 올려 <b class="k">홈 화면에 추가</b>를 누르세요.</span></li><li><span>이름이 <b class="k">WITH-ERP</b>인지 보고 <b class="k">추가</b>를 누르세요.</span></li></ol>
+    <p class="note" id="iosChrome" hidden>지금은 Safari가 아닌 브라우저예요. 아이폰 크롬도 공유 버튼(주소창 오른쪽)의 <b class="k">홈 화면에 추가</b>로 설치할 수 있지만, 잘 안 되면 Safari로 열어 주세요.</p></section>
+
+  <section class="card" id="desk" hidden><h2>휴대폰으로 이 페이지 열기</h2><div class="qr"><div id="qr"></div><p>휴대폰 카메라로 QR을 비추면 이 설치 페이지가 열려요. 열린 화면의 안내대로 홈 화면에 추가하세요.</p></div></section>
+
+  <section class="card"><a class="btn ghost" id="openNow" href="#" target="_top">설치하지 않고 바로 열기</a>
+    <p class="note">처음 한 번은 구글 계정으로 로그인해요. 로그인은 14일 동안 유지돼요. 설치한 아이콘을 누르면 업무 화면이 바로 열려요.</p></section>
+</main>
+<footer>주식회사 위드플러스 · WITH-ERP</footer>
+<script src="qr.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),ua=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAnd=/Android/i.test(ua),mobile=isIOS||isAnd;
+const inApp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
+const here=location.href.split('#')[0].replace(/[?&]pwa=1\b/,'');
+if(standalone&&ready){$('main').hidden=true;$('splash').hidden=false;return}
+$('cfg').hidden=ready;
+$('openNow').href=ready?APP_URL:'#';
+if(!ready)$('openNow').addEventListener('click',e=>e.preventDefault());
+if(inApp){$('inapp').hidden=false;
+  $('openExt').href=isAnd?`intent://${here.replace(/^https?:\/\//,'')}#Intent;scheme=https;package=com.android.chrome;end`:/KAKAOTALK/i.test(ua)?'kakaotalk://web/openExternal?url='+encodeURIComponent(here):here;
+  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(here);$('copy').textContent='복사했어요. Safari·크롬 주소창에 붙여 넣으세요'}catch{prompt('이 주소를 복사하세요',here)}}}
+else if(isIOS){$('ios').hidden=false;$('iosChrome').hidden=!/CriOS|FxiOS|EdgiOS|Whale/i.test(ua)}
+else if(isAnd){$('android').hidden=false}
+else{$('desk').hidden=false;$('android').hidden=false;$('ios').hidden=false;
+  try{const q=qrcode(0,'M');q.addData(here);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:5,margin:0})}catch{$('desk').hidden=true}}
+// 크롬·엣지·삼성 인터넷: 설치 단추
+let dp=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('installBtn').hidden=false;$('android').hidden=false});
+$('installBtn').onclick=async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice.catch(()=>null);dp=null;$('installBtn').hidden=true;if(r&&r.outcome==='accepted')$('installBtn').insertAdjacentHTML('afterend','<p class="note">설치했어요. 홈 화면의 WITH+ 아이콘으로 여세요.</p>')};
+addEventListener('appinstalled',()=>{$('installBtn').hidden=true});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
