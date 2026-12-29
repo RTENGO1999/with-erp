@@ -104,7 +104,21 @@ const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navig
 const isAnd=/Android/i.test(ua),mobile=isIOS||isAnd;
 const inApp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
 const here=location.href.split('#')[0].replace(/[?&]pwa=1\b/,'');
-if(appMode){$('splash').hidden=false;const f=$('appF');f.src=APP_URL+(loginCode?'?login='+loginCode:'');f.hidden=false;f.addEventListener('load',()=>{$('splash').hidden=true},{once:true});setTimeout(()=>{$('splash').hidden=true},8000);
+if(appMode){
+  $('splash').hidden=false;const f=$('appF');
+  /* 로그인은 작은 창에서: 이 창이 구글 주소로 넘어가지 않아야 주소창이 안 생기고 WITH+ 아이콘이 유지돼요.
+     작은 창이 로그인을 마치고 이 페이지로 돌아오면, 기다리던 앱 창에 로그인 표를 건네고 스스로 닫힘 */
+  const ch='BroadcastChannel' in window?new BroadcastChannel('with-erp-login'):null;let wait=0,app=null;
+  const show=()=>{f.src=APP_URL+(loginCode?'?login='+loginCode:'');f.hidden=false;f.addEventListener('load',()=>{$('splash').hidden=true},{once:true});setTimeout(()=>{$('splash').hidden=true},8000);
+    // 업무 화면(구글 안쪽 창)과 주고받는 신호
+    addEventListener('message',e=>{if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/i.test(e.origin)||!e.data)return;const m=e.data.erp;
+      if(m==='hello'){app={w:e.source,o:e.origin};if(ch)e.source.postMessage({erp:'popup-ok'},e.origin)}
+      else if(m==='login-start')wait=Date.now()});
+    if(ch)ch.onmessage=e=>{const d=e.data||{};if(!d.code||!app||Date.now()-wait>15*60e3||!wait)return;wait=0;ch.postMessage({ack:d.code});app.w.postMessage({erp:'login-code',code:d.code},app.o);try{window.focus()}catch(x){}}};
+  if(loginCode&&ch){let done=false;const p=$('splash').querySelector('p');p.textContent='로그인하는 중…';
+    ch.onmessage=e=>{if(done||!e.data||e.data.ack!==loginCode)return;done=true;p.innerHTML='로그인했어요.<br>이 창은 닫으셔도 돼요.';setTimeout(()=>window.close(),300)};
+    ch.postMessage({code:loginCode});setTimeout(()=>{if(!done){done=true;p.textContent='WITH-ERP 여는 중…';show()}},900)}   // 기다리는 앱 창이 없으면(휴대폰 등) 여기서 그대로 엶
+  else show();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});return}
 $('cfg').hidden=ready;
 $('openNow').href=ready?'./?app=1':'#';
