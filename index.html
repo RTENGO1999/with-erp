@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>WITH-ERP</title>
 <meta name="theme-color" content="#0a2540">
-<meta name="description" content="주식회사 위드플러스 업무 관리 WITH-ERP를 휴대폰에 설치하는 페이지">
+<meta name="description" content="주식회사 위드플러스 업무 관리 WITH-ERP를 컴퓨터와 휴대폰에 설치하는 페이지">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -19,8 +19,11 @@ const APP_URL = 'https://script.google.com/macros/s/AKfycbxxpLG2VjemmUNPokjKSh-S
 /* ========================================================================== */
 const ready=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]{20,}\/exec$/.test(APP_URL);
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true||/[?&]pwa=1\b/.test(location.search);
-// 설치한 앱으로 열면 바로 업무 화면으로
-if(standalone&&ready)location.replace(APP_URL);
+// 설치한 앱으로 열거나 [바로 열기](?app=1)로 열면: 업무 화면을 이 페이지 안에 꽉 차게 넣어 엶
+// (이렇게 열면 구글의 'Apps Script 사용자가 만들었습니다' 안내 문구가 나오지 않아요)
+const appMode=ready&&(standalone||/[?&]app=1\b/.test(location.search));
+let loginCode='';{const m=location.search.match(/[?&]login=([A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+)/);if(m)loginCode=m[1]}
+if(appMode){document.documentElement.classList.add('appMode');if(loginCode)try{history.replaceState(null,'',location.pathname+'?app=1')}catch(e){}}
 </script>
 <style>
 :root{--bg:#0a2540;--panel:#10355c;--line:#22507f;--ink:#eaf2ff;--mute:#9fb6d3;--sky:#8fd3ff;--pink:#ff7aa8}
@@ -54,13 +57,18 @@ b.k{color:#fff}
 .splash img{width:84px;height:84px;border-radius:20px}
 .splash p{color:var(--mute);margin-top:14px}
 [hidden]{display:none!important}
+html.appMode,html.appMode body{height:100%;overflow:hidden}
+html.appMode body{padding:0;display:block;min-height:0}
+html.appMode main,html.appMode footer{display:none!important}
+#appF{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - env(safe-area-inset-top));border:0;background:var(--bg)}
 footer{margin-top:auto;padding-top:18px;color:var(--mute);font-size:12px;text-align:center}
 </style>
 </head>
 <body>
+<iframe id="appF" title="WITH-ERP" hidden allow="clipboard-read; clipboard-write; camera; fullscreen" referrerpolicy="origin"></iframe>
 <div class="splash" id="splash" hidden><div><img src="icon-192.png" alt=""><p>WITH-ERP 여는 중…</p></div></div>
 <main id="main">
-  <div class="hero"><img src="icon-192.png" alt="WITH+ 아이콘"><h1>WITH-ERP 설치</h1><p>휴대폰 홈 화면에 <b class="k">WITH+</b> 아이콘을 만들어<br>앱처럼 바로 열 수 있어요.</p></div>
+  <div class="hero"><img src="icon-192.png" alt="WITH+ 아이콘"><h1>WITH-ERP 설치</h1><p>컴퓨터와 휴대폰에 <b class="k">WITH+</b> 아이콘을 만들어<br>앱처럼 바로 열 수 있어요.</p></div>
 
   <section class="card warn" id="cfg" hidden><h2>관리자 설정이 필요해요</h2><p class="note" style="margin:0">이 페이지의 <b class="k">index.html</b> 위쪽 <b class="k">APP_URL</b> 줄에 WITH-ERP 웹 앱 주소(…/exec)를 넣고 다시 올려 주세요.</p></section>
 
@@ -74,6 +82,13 @@ footer{margin-top:auto;padding-top:18px;color:var(--mute);font-size:12px;text-al
   <section class="card" id="ios" hidden><h2>아이폰 (Safari)</h2>
     <ol><li><span>아래쪽 가운데 <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span> 공유 버튼을 누르세요. (아이패드는 오른쪽 위)</span></li><li><span>목록을 올려 <b class="k">홈 화면에 추가</b>를 누르세요.</span></li><li><span>이름이 <b class="k">WITH-ERP</b>인지 보고 <b class="k">추가</b>를 누르세요.</span></li></ol>
     <p class="note" id="iosChrome" hidden>지금은 Safari가 아닌 브라우저예요. 아이폰 크롬도 공유 버튼(주소창 오른쪽)의 <b class="k">홈 화면에 추가</b>로 설치할 수 있지만, 잘 안 되면 Safari로 열어 주세요.</p></section>
+
+  <section class="card" id="pc" hidden><h2>이 컴퓨터에 설치</h2>
+    <button type="button" class="btn" id="pcBtn" hidden>WITH-ERP 앱 설치</button>
+    <div id="pcSteps"><p class="note" style="margin:0 0 10px" id="pcHint"></p>
+    <ol id="pcChrome" hidden><li><span>주소창 오른쪽 끝의 <b class="k">설치 아이콘</b>(모니터에 ↓ 모양)을 누르세요.</span></li><li><span>안 보이면 오른쪽 위 <b class="k">⋮ → 전송, 저장, 공유 → 페이지를 앱으로 설치</b>를 누르세요.</span></li><li><span><b class="k">설치</b>를 누르면 WITH-ERP 창이 따로 열려요.</span></li></ol>
+    <ol id="pcEdge" hidden><li><span>주소창 오른쪽의 <b class="k">앱 설치 아이콘</b>을 누르세요.</span></li><li><span>안 보이면 오른쪽 위 <b class="k">⋯ → 앱</b>(또는 기타 도구 → 앱) <b class="k">→ 이 사이트를 앱으로 설치</b>를 누르세요.</span></li><li><span><b class="k">설치</b>를 누르면 WITH-ERP 창이 따로 열려요.</span></li></ol></div>
+    <p class="note"><b class="k">‘바로 가기 만들기’가 아니라 ‘앱으로 설치’</b>를 골라 주세요. 열린 창의 작업 표시줄 아이콘을 오른쪽 클릭 → <b class="k">작업 표시줄에 고정</b>하면 늘 WITH+ 아이콘으로 열려요. 예전에 고정한 아이콘은 먼저 제거하세요.</p></section>
 
   <section class="card" id="desk" hidden><h2>휴대폰으로 이 페이지 열기</h2><div class="qr"><div id="qr"></div><p>휴대폰 카메라로 QR을 비추면 이 설치 페이지가 열려요. 열린 화면의 안내대로 홈 화면에 추가하세요.</p></div></section>
 
@@ -89,22 +104,26 @@ const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navig
 const isAnd=/Android/i.test(ua),mobile=isIOS||isAnd;
 const inApp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
 const here=location.href.split('#')[0].replace(/[?&]pwa=1\b/,'');
-if(standalone&&ready){$('main').hidden=true;$('splash').hidden=false;return}
+if(appMode){$('splash').hidden=false;const f=$('appF');f.src=APP_URL+(loginCode?'?login='+loginCode:'');f.hidden=false;f.addEventListener('load',()=>{$('splash').hidden=true},{once:true});setTimeout(()=>{$('splash').hidden=true},8000);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});return}
 $('cfg').hidden=ready;
-$('openNow').href=ready?APP_URL:'#';
+$('openNow').href=ready?'./?app=1':'#';
 if(!ready)$('openNow').addEventListener('click',e=>e.preventDefault());
 if(inApp){$('inapp').hidden=false;
   $('openExt').href=isAnd?`intent://${here.replace(/^https?:\/\//,'')}#Intent;scheme=https;package=com.android.chrome;end`:/KAKAOTALK/i.test(ua)?'kakaotalk://web/openExternal?url='+encodeURIComponent(here):here;
   $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(here);$('copy').textContent='복사했어요. Safari·크롬 주소창에 붙여 넣으세요'}catch{prompt('이 주소를 복사하세요',here)}}}
 else if(isIOS){$('ios').hidden=false;$('iosChrome').hidden=!/CriOS|FxiOS|EdgiOS|Whale/i.test(ua)}
 else if(isAnd){$('android').hidden=false}
-else{$('desk').hidden=false;$('android').hidden=false;$('ios').hidden=false;
+else{$('desk').hidden=false;$('android').hidden=false;$('ios').hidden=false;$('pc').hidden=false;
+  const edge=/Edg\//.test(ua),ok=edge||/Chrome\//.test(ua);$('pcEdge').hidden=!edge;$('pcChrome').hidden=edge||!ok;
+  $('pcHint').textContent=ok?'설치 단추가 보이지 않으면 아래 순서대로 하세요. 이미 설치했다면 주소창에 ‘앱에서 열기’가 나와요.':'크롬이나 엣지로 이 페이지를 열면 앱으로 설치할 수 있어요.';
   try{const q=qrcode(0,'M');q.addData(here);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:5,margin:0})}catch{$('desk').hidden=true}}
 // 크롬·엣지·삼성 인터넷: 설치 단추
 let dp=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('installBtn').hidden=false;$('android').hidden=false});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(mobile){$('installBtn').hidden=false;$('android').hidden=false}else{$('pcBtn').hidden=false;$('pcSteps').hidden=true}});
+$('pcBtn').onclick=async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice.catch(()=>null);dp=null;$('pcBtn').hidden=true;if(r&&r.outcome==='accepted')$('pcBtn').insertAdjacentHTML('afterend','<p class="note" style="margin:0">설치했어요. 따로 열린 WITH-ERP 창이나 시작 메뉴에서 여세요.</p>');else $('pcSteps').hidden=false};
 $('installBtn').onclick=async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice.catch(()=>null);dp=null;$('installBtn').hidden=true;if(r&&r.outcome==='accepted')$('installBtn').insertAdjacentHTML('afterend','<p class="note">설치했어요. 홈 화면의 WITH+ 아이콘으로 여세요.</p>')};
-addEventListener('appinstalled',()=>{$('installBtn').hidden=true});
+addEventListener('appinstalled',()=>{$('installBtn').hidden=true;$('pcBtn').hidden=true});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
